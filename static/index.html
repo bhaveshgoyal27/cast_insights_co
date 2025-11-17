@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breaking News Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ef4444;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .controls {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.secondary {
+            background: #3b82f6;
+        }
+
+        button.secondary:hover {
+            background: #2563eb;
+        }
+
+        .news-section {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .breaking-badge {
+            background: #ef4444;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .news-item {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .news-item:hover {
+            border-color: #ef4444;
+            transform: translateX(5px);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .news-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85em;
+            color: #94a3b8;
+        }
+
+        .news-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #f1f5f9;
+        }
+
+        .news-description {
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid #ef4444;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 0.9em;
+            color: #94a3b8;
+        }
+
+        .filter-group input {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔴 Breaking News Detection System</h1>
+            <p class="subtitle">Real-time news stream processing with intelligent classification</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Processed</div>
+                <div class="stat-value" id="totalProcessed">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Breaking News</div>
+                <div class="stat-value" style="color: #ef4444" id="breakingCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Score</div>
+                <div class="stat-value" style="color: #22c55e" id="avgScore">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="button-group">
+                <button onclick="loadCSV()" id="loadBtn">
+                    📊 Load BBC News Data
+                </button>
+                <button onclick="refreshBreakingNews()" class="secondary">
+                    🔄 Refresh
+                </button>
+                <button onclick="clearData()" class="secondary">
+                    🗑️ Clear Data
+                </button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <h3 style="margin-bottom: 15px;">Filters</h3>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Minimum Score</label>
+                    <input type="number" id="minScore" value="50" min="0" max="100" onchange="refreshBreakingNews()">
+                </div>
+                <div class="filter-group">
+                    <label>Max Age (hours)</label>
+                    <input type="number" id="maxAge" value="24" min="1" max="168" onchange="refreshBreakingNews()">
+                </div>
+            </div>
+        </div>
+
+        <div class="news-section">
+            <div class="section-header">
+                <h2>Breaking News Feed</h2>
+                <span class="breaking-badge">
+                    <span class="pulse"></span> LIVE
+                </span>
+            </div>
+            <div id="newsFeed">
+                <div class="empty-state">
+                    <div class="empty-icon">📰</div>
+                    <p>No breaking news yet. Load data to get started.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';  // Same origin
+
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/stats`);
+                const stats = await response.json();
+                
+                document.getElementById('totalProcessed').textContent = stats.total_processed;
+                document.getElementById('breakingCount').textContent = stats.breaking_detected;
+                document.getElementById('avgScore').textContent = stats.avg_score.toFixed(1);
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        async function refreshBreakingNews() {
+            const minScore = document.getElementById('minScore').value;
+            const maxAge = document.getElementById('maxAge').value;
+            const newsFeed = document.getElementById('newsFeed');
+            
+            newsFeed.innerHTML = '<div class="loading"><div class="spinner"></div>Loading breaking news...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/breaking-news?min_score=${minScore}&max_age_hours=${maxAge}`);
+                const news = await response.json();
+                
+                if (news.length === 0) {
+                    newsFeed.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>No breaking news found with current filters.</p>
+                            <p style="font-size: 0.9em; margin-top: 10px;">Try adjusting the minimum score or time range.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                newsFeed.innerHTML = news.map(article => `
+                    <div class="news-item">
+                        <div class="news-header">
+                            <div>
+                                <div class="news-title">${article.title}</div>
+                                <div class="news-meta">
+                                    <span>🔴 Breaking Score: <strong>${article.breaking_score.toFixed(1)}/100</strong></span>
+                                    <span>📊 Related: ${article.related_count}</span>
+                                    <span>🕐 ${new Date(article.pubDate).toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <div class="score-badge">
+                                ${article.breaking_score.toFixed(0)}
+                            </div>
+                        </div>
+                        <div class="news-description">${article.description}</div>
+                        <a href="${article.link}" target="_blank" style="color: #60a5fa; text-decoration: none; font-size: 0.9em;">
+                            Read more →
+                        </a>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error fetching breaking news:', error);
+                newsFeed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <p>Error loading breaking news. Is the server running?</p>
+                    </div>
+                `;
+            }
+            
+            await updateStats();
+        }
+
+        async function loadCSV() {
+            const btn = document.getElementById('loadBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/load-csv?file_path=bbc_news.csv&simulate_realtime=true`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    btn.textContent = '✅ Data Loaded!';
+                    setTimeout(() => {
+                        btn.textContent = '📊 Load BBC News Data';
+                        btn.disabled = false;
+                    }, 2000);
+                    
+                    // Wait a bit for processing, then refresh
+                    setTimeout(() => {
+                        refreshBreakingNews();
+                    }, 1000);
+                } else {
+                    throw new Error(result.detail || 'Failed to load data');
+                }
+            } catch (error) {
+                console.error('Error loading CSV:', error);
+                alert('Error loading data. Make sure the server is running and the CSV file exists.');
+                btn.textContent = '📊 Load BBC News Data';
+                btn.disabled = false;
+            }
+        }
+
+        async function clearData() {
+            if (!confirm('Are you sure you want to clear all data?')) {
+                return;
+            }
+            
+            try {
+                await fetch(`${API_BASE}/api/clear`, { method: 'DELETE' });
+                await refreshBreakingNews();
+                alert('Data cleared successfully!');
+            } catch (error) {
+                console.error('Error clearing data:', error);
+                alert('Error clearing data.');
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshBreakingNews, 30000);
+
+        // Initial load
+        updateStats();
+    </script>
+</body>
+</html>
